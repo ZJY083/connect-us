@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>我的私人空间</title>
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+<script src="https://unpkg.com/localforage/dist/localforage.js"></script>
+<style>
+:root{--bg-color:#f7f7f7;--text-color:#1a1a1a;--app-icon-bg:#fff;--border-color:#e0e0e0;--shadow:0 4px 12px rgba(0,0,0,.05);--btn-bg:#1a1a1a;--btn-text:#fff}
+[data-theme=dark]{--bg-color:#121212;--text-color:#f0f0f0;--app-icon-bg:#1e1e1e;--border-color:#333;--shadow:0 4px 12px rgba(0,0,0,.5);--btn-bg:#f0f0f0;--btn-text:#121212}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'SimSun','Songti SC','STSong',serif;background-color:var(--bg-color);color:var(--text-color);height:100vh;overflow:hidden;user-select:none;transition:background .3s}
+#app{width:100vw;height:100vh;display:flex;flex-direction:column;position:relative}
+.desktop{flex:1;padding:40px 20px;display:grid;grid-template-columns:repeat(4,1fr);gap:25px 15px;align-content:start;overflow-y:auto}
+.top-bar{grid-column:span 4;display:flex;justify-content:flex-end;padding-bottom:10px}
+.theme-btn{background:var(--app-icon-bg);border:1px solid var(--border-color);border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-color);box-shadow:var(--shadow)}
+.theme-btn svg{width:20px;height:20px}
+.app-icon{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
+.icon-box{width:60px;height:60px;background-color:var(--app-icon-bg);border-radius:14px;display:flex;justify-content:center;align-items:center;box-shadow:var(--shadow);border:1px solid var(--border-color)}
+.icon-box svg{width:32px;height:32px;fill:currentColor}
+.app-name{font-size:12px;color:var(--text-color)}
+.app-window{position:absolute;top:0;left:0;width:100%;height:100%;background-color:var(--bg-color);z-index:100;display:flex;flex-direction:column;animation:slideUp .3s ease-out}
+.window-header{display:flex;align-items:center;padding:15px 20px;border-bottom:1px solid var(--border-color);background:inherit;z-index:10}
+.back-btn{background:none;border:none;color:var(--text-color);font-family:inherit;font-size:16px;cursor:pointer}
+.window-title{flex:1;text-align:center;font-size:16px;font-weight:700;margin-right:60px}
+.window-content{flex:1;overflow-y:auto}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.card-app,.settings-app{padding:20px;display:flex;flex-direction:column;gap:15px;height:100%}
+.input-group{display:flex;gap:10px;align-items:center}
+.input-group input,.input-group textarea{flex:1;padding:10px;border:1px solid var(--border-color);background:var(--app-icon-bg);color:var(--text-color);font-family:inherit;border-radius:6px;outline:none}
+.input-group textarea{height:80px;resize:none}
+.btn{padding:8px 15px;background:var(--btn-bg);color:var(--btn-text);border:none;border-radius:6px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.file-btn{display:inline-block;padding:8px 15px;background:var(--app-icon-bg);border:1px solid var(--border-color);color:var(--text-color);border-radius:6px;cursor:pointer;text-align:center;font-size:14px}
+.group-tabs{display:flex;gap:10px;overflow-x:auto;padding-bottom:5px;border-bottom:1px solid var(--border-color)}
+.group-tab{padding:5px 12px;border:1px solid var(--border-color);border-radius:20px;cursor:pointer;font-size:14px;white-space:nowrap}
+.group-tab.active{background:var(--btn-bg);color:var(--btn-text);border-color:var(--btn-bg)}
+.card-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.card-item{padding:12px;background:var(--app-icon-bg);border:1px solid var(--border-color);border-radius:8px;display:flex;justify-content:space-between;align-items:center}
+.del-btn{color:#ff4d4f;background:none;border:none;cursor:pointer}
+.chat-app{display:flex;flex-direction:column;height:100%;background-size:cover;background-position:center;position:relative}
+.chat-top{display:flex;justify-content:space-between;align-items:center;padding:10px 20px;font-size:12px;color:#666}
+.chat-user-info{display:flex;align-items:center;gap:8px}
+.chat-avatar{width:36px;height:36px;border-radius:50%;background:#ddd;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.1);object-fit:cover}
+.chat-list{flex:1;overflow-y:auto;padding:10px 15px;display:flex;flex-direction:column;gap:15px}
+.msg-row{display:flex;gap:10px;align-items:flex-start;max-width:85%}
+.msg-row.me{align-self:flex-end;flex-direction:row-reverse}
+.bubble{padding:12px 15px;border-radius:12px;font-size:15px;line-height:1.5;position:relative;background:rgba(255,255,255,.9);color:#333;box-shadow:0 2px 8px rgba(0,0,0,.05);border:1px solid rgba(255,182,193,.3);word-break:break-all}
+.msg-row.me .bubble{background:#fff;border-color:rgba(255,182,193,.6)}
+.msg-img{max-width:150px;border-radius:8px;margin-top:5px;display:block}
+.msg-meta{font-size:10px;color:#999;text-align:center;margin-top:5px;display:flex;justify-content:center;align-items:center;gap:4px}
+.msg-row.me .msg-meta{justify-content:flex-end}
+.read-status{color:#ffb6c1}
+.chat-input-area{display:flex;align-items:center;gap:10px;padding:10px 15px;background:rgba(255,255,255,.8);border-top:1px solid rgba(255,182,193,.3);padding-bottom:env(safe-area-inset-bottom)}
+.chat-input{flex:1;border:none;background:#f5f5f5;border-radius:20px;padding:10px 15px;font-family:inherit;font-size:14px;outline:none;resize:none;height:40px}
+.send-btn{background:#333;color:#fff;border:none;padding:8px 15px;border-radius:20px;font-family:inherit;cursor:pointer}
+.icon-btn{background:none;border:none;font-size:20px;color:#666;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.typing-indicator{font-size:12px;color:#999;padding:0 15px 10px;height:20px}
+.settings-item{display:flex;flex-direction:column;gap:5px;margin-bottom:15px}
+.settings-item label{font-size:14px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.switch{position:relative;display:inline-block;width:40px;height:20px}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background-color:#ccc;transition:.4s;border-radius:20px}
+.slider:before{position:absolute;content:"";height:16px;width:16px;left:2px;bottom:2px;background-color:#fff;transition:.4s;border-radius:50%}
+input:checked+.slider{background-color:var(--btn-bg)}
+input:checked+.slider:before{transform:translateX(20px)}
+.emoji-panel{display:flex;gap:10px;padding:10px;background:rgba(255,255,255,.95);border-top:1px solid var(--border-color);overflow-x:auto;position:absolute;bottom:60px;width:100%;z-index:10}
+.emoji-item{width:40px;height:40px;object-fit:cover;cursor:pointer;border-radius:4px}
+.emoji-item:active{transform:scale(.9)}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="desktop" v-show="!currentApp">
+<div class="top-bar">
+<button class="theme-btn" @click="toggleTheme">
+<svg v-if="!isDark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+<svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+</button>
+</div>
+<div class="app-icon" v-for="app in appList" :key="app.id" @click="currentApp = app.id">
+<div class="icon-box" v-html="app.icon"></div>
+<span class="app-name">{{ app.name }}</span>
+</div>
+</div>
+<div v-if="currentApp" class="app-window">
+<div class="window-header">
+<button class="back-btn" @click="currentApp = null">返回</button>
+<span class="window-title">{{ getAppName() }}</span>
+</div>
+<div class="window-content" v-if="currentApp === 'cards'">
+<div class="card-app">
+<div class="input-group">
+<input type="text" v-model="newGroupName" placeholder="新分组名称" @keyup.enter="addGroup">
+<button class="btn" @click="addGroup">新建分组</button>
+</div>
+<div class="group-tabs">
+<div class="group-tab" v-for="group in cardData.groups" :key="group.id" :class="{ active: currentGroupId === group.id }" @click="currentGroupId = group.id">{{ group.name }}</div>
+</div>
+<div class="input-group" v-if="currentGroupId">
+<textarea v-model="newCardText" placeholder="输入单条字卡..."></textarea>
+<button class="btn" @click="addCard">添加</button>
+</div>
+<div class="input-group" v-if="currentGroupId">
+<textarea v-model="batchCardText" placeholder="批量添加：每行一条..."></textarea>
+<button class="btn" @click="batchAddCards">批量添加</button>
+</div>
+<div class="card-list" v-if="currentGroupId">
+<div class="card-item" v-for="card in currentCards" :key="card.id">
+<span class="card-text">{{ card.text }}</span>
+<button class="del-btn" @click="deleteCard(card.id)">删除</button>
+</div>
+</div>
+</div>
+</div>
+<div class="window-content" v-if="currentApp === 'chat'" style="padding:0;">
+<div class="chat-app" :style="{ backgroundImage: `url(${chatConfig.bgUrl})` }">
+<div class="chat-top">
+<div class="chat-user-info">
+<img :src="chatConfig.taAvatar" class="chat-avatar">
+<span>{{ chatConfig.taName }}</span>
+</div>
+<div class="chat-user-info">
+<span>{{ chatConfig.myName }}</span>
+<img :src="chatConfig.myAvatar" class="chat-avatar">
+</div>
+</div>
+<div class="chat-list" ref="chatListRef">
+<div v-for="(msg, index) in messages" :key="index" :class="['msg-row', msg.role === 'me' ? 'me' : 'ta']">
+<img :src="msg.role === 'me' ? chatConfig.myAvatar : chatConfig.taAvatar" class="chat-avatar">
+<div>
+<div class="bubble">
+<span v-if="msg.type === 'text'">{{ msg.text }}</span>
+<img v-if="msg.type === 'img'" :src="msg.text" class="msg-img">
+</div>
+<div class="msg-meta">
+<span>{{ formatTime(msg.time) }}</span>
+<span v-if="msg.role === 'me'" class="read-status">✓✓</span>
+</div>
+</div>
+</div>
+</div>
+<div class="emoji-panel" v-show="showEmojiPanel">
+<img v-for="(url, i) in chatConfig.emojiList" :key="i" :src="url" class="emoji-item" @click="sendEmoji(url)">
+</div>
+<div class="typing-indicator" v-if="isTyping">对方正在输入...</div>
+<div class="chat-input-area">
+<button class="icon-btn">🎤</button>
+<textarea class="chat-input" v-model="inputText" @keyup.enter="sendMessage" placeholder="发消息..."></textarea>
+<button class="icon-btn" @click="showEmojiPanel = !showEmojiPanel">😊</button>
+<button class="send-btn" @click="sendMessage">发送</button>
+</div>
+</div>
+</div>
+<div class="window-content" v-if="currentApp === 'settings'">
+<div class="settings-app">
+<div class="settings-item">
+<label>后台消息弹窗通知
+<label class="switch">
+<input type="checkbox" v-model="chatConfig.enableNotification" @change="toggleNotification">
+<span class="slider"></span>
+</label>
+</label>
+</div>
+<div class="settings-item"><label>对方昵称</label><input type="text" v-model="chatConfig.taName"></div>
+<div class="settings-item"><label>我的昵称</label><input type="text" v-model="chatConfig.myName"></div>
+<div class="settings-item">
+<label>对方头像</label>
+<label class="file-btn">点击上传图片<input type="file" accept="image/*" @change="handleFileUpload($event, 'taAvatar')" style="display:none;"></label>
+</div>
+<div class="settings-item">
+<label>我的头像</label>
+<label class="file-btn">点击上传图片<input type="file" accept="image/*" @change="handleFileUpload($event, 'myAvatar')" style="display:none;"></label>
+</div>
+<div class="settings-item">
+<label>聊天背景图</label>
+<label class="file-btn">点击上传图片<input type="file" accept="image/*" @change="handleFileUpload($event, 'bgUrl')" style="display:none;"></label>
+</div>
+<div class="settings-item">
+<label>添加表情包</label>
+<label class="file-btn">选择本地图片添加<input type="file" accept="image/*" @change="handleEmojiUpload" style="display:none;"></label>
+</div>
+<button class="btn" @click="saveSettings" style="margin-top:20px;">保存设置</button>
+</div>
+</div>
+</div>
+</div><script>
+const { createApp, ref, computed, onMounted, watch, nextTick } = Vue;
+const store = localforage.createInstance({ name: "PrivateWebsiteDB" });
+createApp({
+setup() {
+const isDark = ref(false);
+const currentApp = ref(null);
+const appList = ref([
+{ id: 'cards', name: '字卡库', icon: '<svg viewBox="0 0 24 24"><path d="M20 2H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm0 14H8V4h12v12zM4 6H2v14a2 2 0 0 0 2 2h14v-2H4V6z"/></svg>' },
+{ id: 'chat', name: '聊天模拟', icon: '<svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>' },
+{ id: 'settings', name: '设置', icon: '<svg viewBox="0 0 24 24"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.06-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.73,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.06,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.49-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>' }
+]);
+const cardData = ref({ groups: [{ id: 'default', name: '默认分组', cards: [{ id: '1', text: '我感觉有点犯困了，宝宝。' }, { id: '2', text: '让我确认一下信息再给你准确答复。' }] }] });
+const currentGroupId = ref('default');
+const newGroupName = ref('');
+const newCardText = ref('');
+const batchCardText = ref('');
+const currentCards = computed(() => cardData.value.groups.find(g => g.id === currentGroupId.value)?.cards || []);
+const chatConfig = ref({ taName: '秦之之', myName: '我', taAvatar: 'https://api.dicebear.com/7.x/adventurer/svg?seed=Felix', myAvatar: 'https://api.dicebear.com/7.x/adventurer/svg?seed=Mia', bgUrl: 'https://images.unsplash.com/photo-1557682250-33bd709cbe85?q=80&w=1000&auto=format&fit=crop', enableNotification: false, emojiList: [] });
+const messages = ref([]);
+const inputText = ref('');
+const isTyping = ref(false);
+const chatListRef = ref(null);
+const showEmojiPanel = ref(false);
+const addGroup = () => { if (!newGroupName.value.trim()) return; const id = 'g_' + Date.now(); cardData.value.groups.push({ id, name: newGroupName.value.trim(), cards: [] }); currentGroupId.value = id; newGroupName.value = ''; };
+const addCard = () => { if (!newCardText.value.trim() || !currentGroupId.value) return; const group = cardData.value.groups.find(g => g.id === currentGroupId.value); if (group) { group.cards.push({ id: 'c_' + Date.now(), text: newCardText.value.trim() }); newCardText.value = ''; } };
+const batchAddCards = () => { if (!batchCardText.value.trim() || !currentGroupId.value) return; const lines = batchCardText.value.split('\\n').filter(l => l.trim()); const group = cardData.value.groups.find(g => g.id === currentGroupId.value); if (group) { lines.forEach((l, i) => group.cards.push({ id: 'c_' + Date.now() + i, text: l.trim() })); batchCardText.value = ''; } };
+const deleteCard = (id) => { const group = cardData.value.groups.find(g => g.id === currentGroupId.value); if (group) group.cards = group.cards.filter(c => c.id !== id); };
+
+// 处理本地图片上传
+const handleFileUpload = (event, targetField) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    chatConfig.value[targetField] = e.target.result;
+    // 为了防止用户忘记点保存，这里悄悄存一下
+    store.setItem('chatConfig', chatConfig.value);
+  };
+  reader.readAsDataURL(file);
+};
+
+// 处理本地表情包上传
+const handleEmojiUpload = (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    chatConfig.value.emojiList.push(e.target.result);
+    store.setItem('chatConfig', chatConfig.value);
+    alert('表情包已添加到列表！');
+  };
+  reader.readAsDataURL(file);
+};
+
+const scrollToBottom = async () => { await nextTick(); if (chatListRef.value) { chatListRef.value.scrollTop = chatListRef.value.scrollHeight; } };
+const formatTime = (timestamp) => { const d = new Date(timestamp); return `${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}`; };
+const sendMessage = () => { if (!inputText.value.trim()) return; messages.value.push({ role: 'me', type: 'text', text: inputText.value.trim(), time: Date.now() }); inputText.value = ''; showEmojiPanel.value = false; scrollToBottom(); triggerReply(); };
+const sendEmoji = (url) => { messages.value.push({ role: 'me', type: 'img', text: url, time: Date.now() }); showEmojiPanel.value = false; scrollToBottom(); triggerReply(); };
+const triggerReply = () => { let allCards = []; cardData.value.groups.forEach(g => { allCards = allCards.concat(g.cards); }); if (allCards.length === 0) { allCards = [{ text: '（字卡库空空如也...）' }]; } isTyping.value = true; scrollToBottom(); const delay = Math.random() * 2500 + 1500; setTimeout(() => { isTyping.value = false; const randomCard = allCards[Math.floor(Math.random() * allCards.length)]; messages.value.push({ role: 'ta', type: 'text', text: randomCard.text, time: Date.now() }); scrollToBottom(); }, delay); };
+const toggleNotification = async () => { if (chatConfig.value.enableNotification) { if (!("Notification" in window)) { alert("浏览器不支持通知"); chatConfig.value.enableNotification = false; return; } const permission = await Notification.requestPermission(); if (permission !== "granted") { alert("拒绝了通知权限"); chatConfig.value.enableNotification = false; } else { alert("通知已开启！"); } } };
+setInterval(() => { if (chatConfig.value.enableNotification && currentApp.value !== 'chat') { let allCards = []; cardData.value.groups.forEach(g => { allCards = allCards.concat(g.cards); }); if (allCards.length > 0) { const randomCard = allCards[Math.floor(Math.random() * allCards.length)]; new Notification(chatConfig.value.taName + " 发来一条消息", { body: randomCard.text, icon: chatConfig.value.taAvatar }); messages.value.push({ role: 'ta', type: 'text', text: randomCard.text, time: Date.now() }); } } }, 30000);
+const saveSettings = async () => { await store.setItem('chatConfig', chatConfig.value); alert('设置已保存！'); currentApp.value = null; };
+onMounted(async () => { const savedTheme = await store.getItem('theme') || 'light'; isDark.value = savedTheme === 'dark'; document.documentElement.setAttribute('data-theme', savedTheme); const savedCards = await store.getItem('cardData'); if (savedCards) cardData.value = savedCards; const savedMsgs = await store.getItem('chatMessages'); if (savedMsgs) messages.value = savedMsgs; const savedConfig = await store.getItem('chatConfig'); if (savedConfig) chatConfig.value = savedConfig; scrollToBottom(); });
+watch(cardData, async (newVal) => await store.setItem('cardData', newVal), { deep: true });
+watch(messages, async (newVal) => await store.setItem('chatMessages', newVal), { deep: true });
+watch(chatConfig, async (newVal) => await store.setItem('chatConfig', newVal), { deep: true });
+const toggleTheme = async () => { isDark.value = !isDark.value; const theme = isDark.value ? 'dark' : 'light'; document.documentElement.setAttribute('data-theme', theme); await store.setItem('theme', theme); };
+const getAppName = () => appList.value.find(a => a.id === currentApp.value)?.name || '';
+return { isDark, currentApp, appList, toggleTheme, getAppName, cardData, currentGroupId, newGroupName, newCardText, batchCardText, currentCards, addGroup, addCard, batchAddCards, deleteCard, chatConfig, messages, inputText, isTyping, chatListRef, sendMessage, formatTime, saveSettings, toggleNotification, showEmojiPanel, addEmoji: handleEmojiUpload, sendEmoji, handleFileUpload };
+}
+}).mount('#app');
+</script>
+</body>
+</html>
