@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>我的私人空间</title>
 <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 <script src="https://unpkg.com/localforage/dist/localforage.js"></script>
@@ -10,8 +10,9 @@
 :root{--bg-color:#f7f7f7;--text-color:#1a1a1a;--app-icon-bg:#fff;--border-color:#e0e0e0;--shadow:0 4px 12px rgba(0,0,0,.05);--btn-bg:#1a1a1a;--btn-text:#fff}
 [data-theme=dark]{--bg-color:#121212;--text-color:#f0f0f0;--app-icon-bg:#1e1e1e;--border-color:#333;--shadow:0 4px 12px rgba(0,0,0,.5);--btn-bg:#f0f0f0;--btn-text:#121212}
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'SimSun','Songti SC','STSong',serif;background-color:var(--bg-color);color:var(--text-color);height:100vh;overflow:hidden;user-select:none;transition:background .3s}
-#app{width:100vw;height:100vh;display:flex;flex-direction:column;position:relative}
+html, body { height: 100%; overflow: hidden; }
+body{font-family:'SimSun','Songti SC','STSong',serif;background-color:var(--bg-color);color:var(--text-color);user-select:none;transition:background .3s;}
+#app{width:100vw;height:100vh;height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden;}
 .desktop{flex:1;padding:40px 20px;display:grid;grid-template-columns:repeat(4,1fr);gap:25px 15px;align-content:start;overflow-y:auto}
 .top-bar{grid-column:span 4;display:flex;justify-content:flex-end;padding-bottom:10px}
 .theme-btn{background:var(--app-icon-bg);border:1px solid var(--border-color);border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-color);box-shadow:var(--shadow)}
@@ -24,7 +25,7 @@ body{font-family:'SimSun','Songti SC','STSong',serif;background-color:var(--bg-c
 .window-header{display:flex;align-items:center;padding:15px 20px;border-bottom:1px solid var(--border-color);background:inherit;z-index:10}
 .back-btn{background:none;border:none;color:var(--text-color);font-family:inherit;font-size:16px;cursor:pointer}
 .window-title{flex:1;text-align:center;font-size:16px;font-weight:700;margin-right:60px}
-.window-content{flex:1;overflow-y:auto}
+.window-content{flex:1;overflow-y:auto;display:flex;flex-direction:column;position:relative;}
 @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
 .card-app,.settings-app{padding:20px;display:flex;flex-direction:column;gap:15px;height:100%}
 .input-group{display:flex;gap:10px;align-items:center}
@@ -38,7 +39,7 @@ body{font-family:'SimSun','Songti SC','STSong',serif;background-color:var(--bg-c
 .card-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
 .card-item{padding:12px;background:var(--app-icon-bg);border:1px solid var(--border-color);border-radius:8px;display:flex;justify-content:space-between;align-items:center}
 .del-btn{color:#ff4d4f;background:none;border:none;cursor:pointer}
-.chat-app{display:flex;flex-direction:column;height:100%;background-size:cover;background-position:center;position:relative}
+.chat-app{display:flex;flex-direction:column;height:100%;background-size:cover;background-position:center;position:relative;}
 .chat-top{display:flex;justify-content:space-between;align-items:center;padding:10px 20px;font-size:12px;color:#666}
 .chat-user-info{display:flex;align-items:center;gap:8px}
 .chat-avatar{width:36px;height:36px;border-radius:50%;background:#ddd;border:2px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.1);object-fit:cover}
@@ -51,7 +52,7 @@ body{font-family:'SimSun','Songti SC','STSong',serif;background-color:var(--bg-c
 .msg-meta{font-size:10px;color:#999;text-align:center;margin-top:5px;display:flex;justify-content:center;align-items:center;gap:4px}
 .msg-row.me .msg-meta{justify-content:flex-end}
 .read-status{color:#ffb6c1}
-.chat-input-area{display:flex;align-items:center;gap:10px;padding:10px 15px;background:rgba(255,255,255,.8);border-top:1px solid rgba(255,182,193,.3);padding-bottom:env(safe-area-inset-bottom)}
+.chat-input-area{display:flex;align-items:center;gap:10px;padding:10px 15px;background:rgba(255,255,255,.95);border-top:1px solid rgba(255,182,193,.3);padding-bottom:calc(10px + env(safe-area-inset-bottom)); position: relative; z-index: 20;}
 .chat-input{flex:1;border:none;background:#f5f5f5;border-radius:20px;padding:10px 15px;font-family:inherit;font-size:14px;outline:none;resize:none;height:40px}
 .send-btn{background:#333;color:#fff;border:none;padding:8px 15px;border-radius:20px;font-family:inherit;cursor:pointer}
 .icon-btn{background:none;border:none;font-size:20px;color:#666;cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -139,7 +140,7 @@ input:checked+.slider:before{transform:translateX(20px)}
 </div>
 <div class="msg-meta">
 <span>{{ formatTime(msg.time) }}</span>
-<span v-if="msg.role === 'me'" class="read-status">✓✓</span>
+<span v-if="msg.role === 'me'" class="read-status">??</span>
 </div>
 </div>
 </div>
@@ -149,14 +150,21 @@ input:checked+.slider:before{transform:translateX(20px)}
 </div>
 <div class="typing-indicator" v-if="isTyping">对方正在输入...</div>
 <div class="chat-input-area">
-<button class="icon-btn">🎤</button>
+<button class="icon-btn">??</button>
 <textarea class="chat-input" v-model="inputText" @keyup.enter="sendMessage" placeholder="发消息..."></textarea>
-<button class="icon-btn" @click="showEmojiPanel = !showEmojiPanel">😊</button>
+<button class="icon-btn" @click="showEmojiPanel = !showEmojiPanel">??</button>
 <button class="send-btn" @click="sendMessage">发送</button>
 </div>
 </div>
-</div><div class="window-content" v-if="currentApp === 'settings'">
+</div>
+<div class="window-content" v-if="currentApp === 'settings'">
 <div class="settings-app">
+<div class="settings-section">
+<div class="settings-section-title">数据安全 (防丢失)</div>
+<div class="row-item"><button class="btn" @click="exportData" style="width:100%;">?? 导出备份所有数据</button></div>
+<div class="row-item"><button class="btn" @click="triggerImport" style="width:100%;">?? 导入恢复所有数据</button><input type="file" id="importFile" accept=".json" @change="importData" style="display:none;"></div>
+<div class="row-item"><button class="btn" @click="resetAll" style="width:100%;background:#ff4d4f;color:#fff;border:none;">??? 一键清空所有数据</button></div>
+</div>
 <div class="settings-section">
 <div class="settings-section-title">基础与通知</div>
 <div class="row-item"><label>后台通知</label><label class="switch"><input type="checkbox" v-model="chatConfig.enableNotification" @change="toggleNotification"><span class="slider"></span></label></div>
@@ -217,7 +225,6 @@ const newGroupName = ref('');
 const newCardText = ref('');
 const batchCardText = ref('');
 const currentCards = computed(() => cardData.value.groups.find(g => g.id === currentGroupId.value)?.cards || []);
-
 const chatConfig = ref({ 
   taName: '秦之之', myName: '我', 
   taAvatar: 'https://api.dicebear.com/7.x/adventurer/svg?seed=Felix', 
@@ -230,14 +237,11 @@ const chatConfig = ref({
   replyCountMin: 1, replyCountMax: 2,
   patProb: 10, emojiProb: 10, imgProb: 5, noReplyProb: 10
 });
-
 const messages = ref([]);
 const inputText = ref('');
 const isTyping = ref(false);
 const chatListRef = ref(null);
-const showEmojiPanel = ref(false);
-
-const addGroup = () => { if (!newGroupName.value.trim()) return; const id = 'g_' + Date.now(); cardData.value.groups.push({ id, name: newGroupName.value.trim(), cards: [] }); currentGroupId.value = id; newGroupName.value = ''; };
+const showEmojiPanel = ref(false);const addGroup = () => { if (!newGroupName.value.trim()) return; const id = 'g_' + Date.now(); cardData.value.groups.push({ id, name: newGroupName.value.trim(), cards: [] }); currentGroupId.value = id; newGroupName.value = ''; };
 const addCard = () => { if (!newCardText.value.trim() || !currentGroupId.value) return; const group = cardData.value.groups.find(g => g.id === currentGroupId.value); if (group) { group.cards.push({ id: 'c_' + Date.now(), text: newCardText.value.trim() }); newCardText.value = ''; } };
 const batchAddCards = () => { if (!batchCardText.value.trim() || !currentGroupId.value) return; const lines = batchCardText.value.split('\\n').filter(l => l.trim()); const group = cardData.value.groups.find(g => g.id === currentGroupId.value); if (group) { lines.forEach((l, i) => group.cards.push({ id: 'c_' + Date.now() + i, text: l.trim() })); batchCardText.value = ''; } };
 const deleteCard = (id) => { const group = cardData.value.groups.find(g => g.id === currentGroupId.value); if (group) group.cards = group.cards.filter(c => c.id !== id); };
@@ -263,7 +267,6 @@ const handleEmojiUpload = (event) => {
   };
   reader.readAsDataURL(file);
 };
-
 const scrollToBottom = async () => { await nextTick(); if (chatListRef.value) { chatListRef.value.scrollTop = chatListRef.value.scrollHeight; } };
 const formatTime = (timestamp) => { const d = new Date(timestamp); return `${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}`; };
 const sendMessage = () => { if (!inputText.value.trim()) return; messages.value.push({ role: 'me', type: 'text', text: inputText.value.trim(), time: Date.now() }); inputText.value = ''; showEmojiPanel.value = false; scrollToBottom(); triggerReply(); };
@@ -272,13 +275,11 @@ const sendEmoji = (url) => { messages.value.push({ role: 'me', type: 'img', text
 const triggerReply = () => { 
   const noReply = Math.random() * 100 < chatConfig.value.noReplyProb;
   if (noReply) return;
-
   isTyping.value = true; 
   scrollToBottom(); 
   const minS = chatConfig.value.replyDelayMin || 1;
   const maxS = chatConfig.value.replyDelayMax || 5;
   const delay = (Math.random() * (maxS - minS) + minS) * 1000; 
-  
   setTimeout(() => { 
     isTyping.value = false; 
     let count = Math.floor(Math.random() * ((chatConfig.value.replyCountMax || 2) - (chatConfig.value.replyCountMin || 1) + 1)) + (chatConfig.value.replyCountMin || 1);
@@ -303,22 +304,14 @@ const triggerReply = () => {
 const toggleNotification = async () => { if (chatConfig.value.enableNotification) { if (!("Notification" in window)) { alert("浏览器不支持通知"); chatConfig.value.enableNotification = false; return; } const permission = await Notification.requestPermission(); if (permission !== "granted") { alert("拒绝了通知权限"); chatConfig.value.enableNotification = false; } else { alert("通知已开启！"); } } };
 setInterval(() => { if (chatConfig.value.enableNotification && currentApp.value !== 'chat') { let allCards = []; cardData.value.groups.forEach(g => { allCards = allCards.concat(g.cards); }); if (allCards.length > 0) { const randomCard = allCards[Math.floor(Math.random() * allCards.length)]; new Notification(chatConfig.value.taName + " 发来一条消息", { body: randomCard.text, icon: chatConfig.value.taAvatar }); messages.value.push({ role: 'ta', type: 'text', text: randomCard.text, time: Date.now() }); } } }, 30000);
 
-const saveSettings = async () => { await store.setItem('chatConfig', chatConfig.value); alert('设置已保存！'); currentApp.value = null; };
+const saveSettings = async () => { await store.setItem('chatConfig', chatConfig.value); await store.setItem('cardData', cardData.value); await store.setItem('chatMessages', messages.value); alert('所有设置与数据已保存！'); currentApp.value = null; };
+const exportData = async () => { const data = { chatConfig: await store.getItem('chatConfig'), cardData: await store.getItem('cardData'), chatMessages: await store.getItem('chatMessages') }; const blob = new Blob([JSON.stringify(data)], {type: 'application/json'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `my_space_backup_${Date.now()}.json`; a.click(); URL.revokeObjectURL(url); };
+const triggerImport = () => { document.getElementById('importFile').click(); };
+const importData = (event) => { const file = event.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = async (e) => { try { const data = JSON.parse(e.target.result); if (data.chatConfig) await store.setItem('chatConfig', data.chatConfig); if (data.cardData) await store.setItem('cardData', data.cardData); if (data.chatMessages) await store.setItem('chatMessages', data.chatMessages); alert('数据恢复成功！即将刷新页面。'); location.reload(); } catch (err) { alert('导入失败，文件格式不正确'); } }; reader.readAsText(file); };
+const resetAll = async () => { if(confirm('警告！这会清空你所有的头像、字卡和聊天记录，确定要重置吗？')) { await store.clear(); location.reload(); } };
 
-const myBubbleStyle = computed(() => {
-    let css = chatConfig.value.myBubbleCss || '';
-    if (/^#([0-9A-F]{3}){1,2}$/i.test(css.trim())) {
-        return { backgroundColor: css.trim(), borderColor: css.trim() };
-    }
-    return css; 
-});
-const taBubbleStyle = computed(() => {
-    let css = chatConfig.value.taBubbleCss || '';
-    if (/^#([0-9A-F]{3}){1,2}$/i.test(css.trim())) {
-        return { backgroundColor: css.trim(), borderColor: css.trim() };
-    }
-    return css; 
-});
+const myBubbleStyle = computed(() => { let css = chatConfig.value.myBubbleCss || ''; if (/^#([0-9A-F]{3}){1,2}$/i.test(css.trim())) { return { backgroundColor: css.trim(), borderColor: css.trim() }; } return css; });
+const taBubbleStyle = computed(() => { let css = chatConfig.value.taBubbleCss || ''; if (/^#([0-9A-F]{3}){1,2}$/i.test(css.trim())) { return { backgroundColor: css.trim(), borderColor: css.trim() }; } return css; });
 
 onMounted(async () => { 
   const savedTheme = await store.getItem('theme') || 'light'; 
@@ -335,11 +328,10 @@ onMounted(async () => {
 watch(cardData, async (newVal) => await store.setItem('cardData', newVal), { deep: true });
 watch(messages, async (newVal) => await store.setItem('chatMessages', newVal), { deep: true });
 watch(chatConfig, async (newVal) => await store.setItem('chatConfig', newVal), { deep: true });
-
 const toggleTheme = async () => { isDark.value = !isDark.value; const theme = isDark.value ? 'dark' : 'light'; document.documentElement.setAttribute('data-theme', theme); await store.setItem('theme', theme); };
 const getAppName = () => appList.value.find(a => a.id === currentApp.value)?.name || '';
 
-return { isDark, currentApp, appList, toggleTheme, getAppName, cardData, currentGroupId, newGroupName, newCardText, batchCardText, currentCards, addGroup, addCard, batchAddCards, deleteCard, chatConfig, messages, inputText, isTyping, chatListRef, sendMessage, formatTime, saveSettings, toggleNotification, showEmojiPanel, handleFileUpload, handleEmojiUpload, sendEmoji, myBubbleStyle, taBubbleStyle };
+return { isDark, currentApp, appList, toggleTheme, getAppName, cardData, currentGroupId, newGroupName, newCardText, batchCardText, currentCards, addGroup, addCard, batchAddCards, deleteCard, chatConfig, messages, inputText, isTyping, chatListRef, sendMessage, formatTime, saveSettings, toggleNotification, showEmojiPanel, handleFileUpload, handleEmojiUpload, sendEmoji, myBubbleStyle, taBubbleStyle, exportData, triggerImport, importData, resetAll };
 }
 }).mount('#app');
 </script>
